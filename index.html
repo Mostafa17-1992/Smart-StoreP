@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متجر مصطفى الفحماوي | نسخة المتجر المستقلة</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Cairo', 'Inter', sans-serif; }
+    @keyframes marquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(50%); }
+    }
+    [dir="ltr"] @keyframes marquee {
+      0% { transform: translateX(0%); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-marquee {
+      display: inline-block;
+      white-space: nowrap;
+      animation: marquee 25s linear infinite;
+    }
+    .animate-marquee:hover { animation-play-state: paused; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+
+  <!-- الشريط الإخباري المتحرك -->
+  <div class="bg-indigo-950 text-white py-2 overflow-hidden border-b border-indigo-800 relative z-40">
+    <div class="max-w-7xl mx-auto px-4 flex items-center gap-3">
+      <span class="bg-rose-600 text-xs font-bold px-2.5 py-0.5 rounded-full shrink-0 animate-pulse">عاجل</span>
+      <div class="overflow-hidden flex-1">
+        <div id="news-ticker-text" class="animate-marquee text-sm font-medium">
+          🔥 عروض حصرية لفترة محدودة في متجر مصطفى الفحماوي! خصومات مميزة، خيارات قياسات وألوان متعددة، وتصاميم مخصصة حسب طلبك! 🔥
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- الهيدر الرئيسي -->
+  <header class="bg-white shadow-sm sticky top-0 z-30 border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="navigate('store')">
+        <div class="w-10 h-10 bg-indigo-600 rounded-xl flex items-center justify-center text-white font-extrabold text-xl shadow-md">M</div>
+        <div>
+          <h1 id="store-title" class="font-extrabold text-lg sm:text-xl text-slate-900 leading-tight">متجر مصطفى الفحماوي</h1>
+          <p id="store-subtitle" class="text-xs text-slate-500">الجودة والثقة في مكان واحد</p>
+        </div>
+      </div>
+
+      <!-- شريط البحث بالاسم أو رقم ID المنتج -->
+      <div class="flex-1 max-w-md">
+        <input type="text" id="search-input" oninput="renderProducts()" placeholder="ابحث بالاسم أو رقم ID المنتج (مثل: 1001)..." class="w-full bg-slate-100 border border-slate-200 rounded-xl py-2 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <button type="button" onclick="toggleLanguage()" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-bold hover:bg-slate-100 transition" id="lang-btn">English</button>
+        <button type="button" id="dashboard-nav-btn" onclick="navigate('dashboard')" class="hidden bg-indigo-600 text-white px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold hover:bg-indigo-700 transition items-center gap-1.5 shadow-sm">
+          <span>📊</span>
+          <span id="dash-btn-label">لوحة التحكم</span>
+        </button>
+        <button type="button" onclick="navigate('cart')" class="relative px-3 py-2 bg-slate-100 hover:bg-slate-200 rounded-xl transition flex items-center gap-1 text-sm font-bold">
+          <span>🛒</span>
+          <span id="cart-count" class="bg-rose-600 text-white text-[10px] font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
+        </button>
+        <div id="auth-area" class="flex items-center gap-2"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+    <!-- يظهر فقط للمدير العام للمتجر وليس في التصفح العادي أو للزبائن -->
+    <div id="owner-license-panel" class="hidden"></div>
+    <div id="app-content"></div>
+  </main>
+
+  <!-- زر دردشة المساعدة للزبائن والمدير العام -->
+  <div class="fixed bottom-5 left-5 z-40 flex flex-col gap-2">
+    <button type="button" id="admin-support-fab" onclick="openSupportDrawer('admin_to_host')" class="hidden bg-slate-900 hover:bg-slate-800 text-white px-4 py-2.5 rounded-full shadow-lg text-xs font-bold items-center gap-2">
+      <span>🎧</span>
+      <span>دعم المدير العام</span>
+    </button>
+    <button type="button" onclick="openSupportDrawer('customer')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-full shadow-lg text-xs font-bold flex items-center gap-2">
+      <span>💬</span>
+      <span>استفسارات المنتجات</span>
+    </button>
+  </div>
+
+  <!-- نافذة الدردشة -->
+  <div id="support-drawer" class="fixed inset-0 bg-black/50 hidden items-center justify-center z-50 p-4">
+    <div id="support-drawer-body" class="bg-white rounded-3xl max-w-md w-full p-5 space-y-4 shadow-2xl"></div>
+  </div>
+
+  <!-- الفوتر -->
+  <footer class="bg-slate-900 text-slate-300 py-6 mt-12 border-t border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+      <p id="footer-rights" class="text-sm font-bold text-white">جميع الحقوق محفوظة لدى مصطفى الفحماوي &copy; 2026</p>
+      <p class="text-xs text-slate-400">Mustafa Al-Fahmawi Isolated Store Edition</p>
+    </div>
+  </footer>
+
+  <script>
+
+    const IS_HOST_MASTER = false;
+    const CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const PORTAL_CREDS_KEY = 'maf_master_portal_creds_v4';
+    const SOLD_STORES_KEY = 'maf_sold_stores_registry_v4';
+
+    // Strict guard against asking AI or chat about activation keys, cloning, or source code
+    const RESTRICTED_TOPICS_REGEX = /(تفعيل|مفتاح|كود التفعيل|license|activate|activation key|بناء متجر|انشاء متجر مماثل|نسخ الموقع|برمجة الموقع|الكود البرمجي|source code|clone store|build similar store)/i;
+
+    function isRestrictedTopic(text) {
+      return RESTRICTED_TOPICS_REGEX.test(String(text || ''));
+    }
+
+    function getRestrictedReply(lang) {
+      return lang === 'ar'
+        ? 'عذراً، المساعد الذكي مخصص للمساعدة في الاستفسارات العامة أو معلومات المنتجات فقط، ولا يمكن الإجابة عن طلبات التفعيل أو مفاتيح التراخيص أو طريقة برمجة وبناء المتجر.'
+        : 'Sorry, the AI assistant only helps with general support or product inquiries, and cannot answer questions about activation keys, licensing, or website programming/building.';
+    }
+
+    function getPortalCreds() {
+      const saved = JSON.parse(localStorage.getItem(PORTAL_CREDS_KEY));
+      if (saved && saved.username && saved.password) return saved;
+      const def = { username: 'owner', password: '123' };
+      localStorage.setItem(PORTAL_CREDS_KEY, JSON.stringify(def));
+      return def;
+    }
+
+    function getSoldStoresRegistry() {
+      return JSON.parse(localStorage.getItem(SOLD_STORES_KEY)) || [];
+    }
+
+    function saveSoldStoresRegistry(list) {
+      localStorage.setItem(SOLD_STORES_KEY, JSON.stringify(list));
+    }
+
+    function generateStoreId() {
+      const num = Math.floor(10000 + Math.random() * 90000);
+      return `STR-${num}`;
+    }
+
+    function computeBoundKey(storeId, days) {
+      const cleanId = String(storeId || '').trim().toUpperCase();
+      const seedStr = `${cleanId}|${days}|MAF2026_V4`;
+      let hash = 23;
+      for (let i = 0; i < seedStr.length; i++) {
+        hash = (hash * 31 + seedStr.charCodeAt(i) * (i + 5)) % 1000000007;
+      }
+      const segments = [];
+      let checksum = 0;
+      for (let s = 0; s < 4; s++) {
+        let seg = '';
+        for (let i = 0; i < 5; i++) {
+          const val = Math.abs(hash + (s + 1) * 97 + (i + 1) * 29 + cleanId.charCodeAt(i % Math.max(1, cleanId.length)) * 13);
+          const idx = val % CHARS.length;
+          seg += CHARS[idx];
+          checksum += (idx + 1) * (s + 2) * (i + 1);
+          hash = (hash * 1664525 + 1013904223 + idx) % 1000000007;
+        }
+        segments.push(seg);
+      }
+      let checkSeg = '';
+      for (let i = 0; i < 5; i++) {
+        checkSeg += CHARS[(checksum + i * 13) % CHARS.length];
+      }
+      segments.push(checkSeg);
+      return segments.join('-');
+    }
+
+    function formatKeyInput(input) {
+      const raw = input.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 25);
+      const groups = raw.match(/.{1,5}/g) || [];
+      input.value = groups.join('-');
+    }
+
+    // Detect store binding from URL query (?store=STR-XXXXX) or saved active session
+    function getBoundStoreId() {
+      const params = new URLSearchParams(window.location.search);
+      const urlStore = (params.get('store') || '').trim().toUpperCase();
+      if (urlStore) {
+        sessionStorage.setItem('maf_bound_store_id', urlStore);
+        return urlStore;
+      }
+      const sessStore = (sessionStorage.getItem('maf_bound_store_id') || '').trim().toUpperCase();
+      if (sessStore) return sessStore;
+      const lic = JSON.parse(localStorage.getItem('maf_active_store_license') || 'null');
+      return (lic && lic.storeId) ? String(lic.storeId).toUpperCase() : 'DEFAULT-STORE';
+    }
+
+    const BOUND_STORE_ID = getBoundStoreId();
+    const STORE_DB_KEY = `maf_isolated_db_${BOUND_STORE_ID}`;
+
+    function isStoreLicenseActive() {
+      const lic = JSON.parse(localStorage.getItem('maf_active_store_license') || 'null');
+      if (!lic || !lic.active || !lic.expiryDate) return false;
+      if (lic.storeId && BOUND_STORE_ID !== 'DEFAULT-STORE' && lic.storeId.toUpperCase() !== BOUND_STORE_ID) {
+        return false;
+      }
+      return new Date(lic.expiryDate + 'T23:59:59') >= new Date();
+    }
+
+    const DEFAULT_STORE_DATA = {
+      lang: 'ar',
+      storeId: BOUND_STORE_ID,
+      storeOwnerName: 'المدير العام للمتجر',
+      nextProductId: 1004,
+      newsTicker: {
+        ar: '🔥 عروض حصرية لفترة محدودة في متجر مصطفى الفحماوي! خصومات مميزة، خيارات قياسات وألوان متعددة، وتصاميم مخصصة حسب طلبك! 🔥',
+        en: '🔥 Exclusive limited-time offers at Mustafa Al-Fahmawi Store! Multiple sizes, colors, and custom designs available! 🔥'
+      },
+      categories: [
+        { id: 'all', ar: 'جميع المنتجات', en: 'All Products' },
+        { id: 'electronics', ar: 'إلكترونيات', en: 'Electronics' },
+        { id: 'fashion', ar: 'أزياء وملابس', en: 'Fashion' },
+        { id: 'watches', ar: 'ساعات ذكية', en: 'Smart Watches' },
+        { id: 'custom_studio', ar: 'تصاميم مخصصة', en: 'Custom Studio' }
+      ],
+      ads: [
+        {
+          id: 'ad1',
+          title: 'تخفيضات الموسم وتصاميم حسب الطلب',
+          mediaUrl: 'https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?auto=format&fit=crop&w=1200&q=80',
+          link: '#store'
+        }
+      ],
+      products: [
+        {
+          id: '1001',
+          productType: 'default', // default | variants | customize
+          nameAr: 'سماعة رأس لاسلكية احترافية',
+          nameEn: 'Pro Wireless Noise-Canceling Headphones',
+          descAr: 'سماعة رأس عالية الدقة مزودة بتقنية إلغاء الضوضاء النشط وصوت محيطي نقي.',
+          descEn: 'High-definition over-ear headphones with Active Noise Cancellation.',
+          category: 'electronics',
+          price: 150,
+          discountPrice: 110,
+          discountReasonAr: 'عرض خاص',
+          discountReasonEn: 'Special Offer',
+          variants: [],
+          image: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=600&q=80',
+          extraImages: ['https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=600&q=80'],
+          specsAr: 'بطارية 40 ساعة، بلوتوث 5.3، عزل ضوضاء',
+          specsEn: '40h Battery, Bluetooth 5.3, ANC',
+          manualAr: 'اضغط مطولاً على زر التشغيل للاقتران.',
+          manualEn: 'Hold power button to pair.',
+          salesCount: 48,
+          approved: true,
+          createdBy: 'admin',
+          reviews: []
+        },
+        {
+          id: '1002',
+          productType: 'variants',
+          nameAr: 'تيشيرت رياضي متعدد القياسات والألوان',
+          nameEn: 'Multi-Size & Multi-Color Athletic Tee',
+          descAr: 'اختر القياس واللون المناسب لك مع تسعير مخصص لكل خيار.',
+          descEn: 'Choose your preferred size and color with per-variant pricing.',
+          category: 'fashion',
+          price: 25,
+          discountPrice: null,
+          discountReasonAr: '',
+          discountReasonEn: '',
+          variants: [
+            { id: 'v1', size: 'S', color: 'أسود / Black', price: 22 },
+            { id: 'v2', size: 'M', color: 'أزرق / Blue', price: 25 },
+            { id: 'v3', size: 'L', color: 'أحمر / Red', price: 28 },
+            { id: 'v4', size: 'XL', color: 'أبيض / White', price: 30 }
+          ],
+          image: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80',
+          extraImages: [],
+          specsAr: 'قطن عالي الجودة، تهوية ممتازة، ثبات للألوان',
+          specsEn: 'High-grade cotton, breathable, colorfast',
+          manualAr: 'يغسل بماء بارد ويُكوى على حرارة منخفضة.',
+          manualEn: 'Wash cold, iron on low heat.',
+          salesCount: 34,
+          approved: true,
+          createdBy: 'admin',
+          reviews: []
+        },
+        {
+          id: '1003',
+          productType: 'customize',
+          nameAr: 'هودي أو كوب بتصميمك الخاص (Customize)',
+          nameEn: 'Custom Design Hoodie / Mug (Customize)',
+          descAr: 'صمم منتجك بنفسك وارفع صورتك أو تصميمك الخاص ليتم مراجعته وقبوله من الإدارة.',
+          descEn: 'Create your own design or upload your custom artwork for admin approval.',
+          category: 'custom_studio',
+          price: 40,
+          discountPrice: null,
+          discountReasonAr: '',
+          discountReasonEn: '',
+          variants: [],
+          image: 'https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=600&q=80',
+          extraImages: [],
+          specsAr: 'طباعة عالية الدقة، إمكانية تخصيص النص والصورة',
+          specsEn: 'High-res custom print, custom text & image upload',
+          manualAr: 'ارفع صورة واضحة بدقة عالية قبل إضافة المنتج إلى السلة.',
+          manualEn: 'Upload a clear high-resolution image before adding to cart.',
+          salesCount: 19,
+          approved: true,
+          createdBy: 'admin',
+          reviews: []
+        }
+      ],
+      users: [
+        { id: 'u1', username: 'admin', password: '123', email: 'admin@store.com', role: 'super_admin', gender: 'male', address: 'عمان - الأردن', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=admin' },
+        { id: 'u2', username: 'staff', password: '123', email: 'staff@store.com', role: 'staff', gender: 'female', address: 'إربد - الأردن', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=staff' }
+      ],
+      customers: [
+        { id: 'c1', username: 'customer', password: '123', email: 'customer@store.com', role: 'customer', gender: 'male', address: 'الزرقاء - الأردن', avatar: 'https://api.dicebear.com/7.x/avataaars/svg?seed=customer' }
+      ],
+      orders: [],
+      suggestedProductQA: [
+        {
+          id: 'qa1',
+          question: 'ما هي خيارات القياسات والألوان المتوفرة للمنتجات؟',
+          answer: 'تتوفر منتجات افتراضية، ومنتجات متعددة القياسات والألوان (مثل S, M, L, XL) بأسعار واضحة لكل خيار، بالإضافة إلى منتجات التصميم المخصص (Customize).'
+        },
+        {
+          id: 'qa2',
+          question: 'كيف يمكنني طلب منتج بتصميمي الخاص؟',
+          answer: 'اختر منتج التصميم المخصص، اضغط على "تحديد خيار"، ثم أنشئ تصميمك أو ارفع صورتك الخاصة وأضفه إلى السلة لإرساله للمراجعة والقبول.'
+        }
+      ],
+      customerSupportChats: [],
+      adminSupportChats: []
+    };
+
+    function loadIsolatedStoreState() {
+      // Check if host master placed a pre-configured store DB for this storeId
+      const hostStoreDb = localStorage.getItem(`maf_host_provisioned_${BOUND_STORE_ID}`);
+      if (hostStoreDb && !localStorage.getItem(STORE_DB_KEY)) {
+        localStorage.setItem(STORE_DB_KEY, hostStoreDb);
+      }
+      const saved = localStorage.getItem(STORE_DB_KEY);
+      if (saved) {
+        try {
+          return JSON.parse(saved);
+        } catch (e) {}
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STORE_DATA));
+    }
+
+    let state = loadIsolatedStoreState();
+    let currentUser = null;
+    let currentView = 'store';
+    let selectedCategory = 'all';
+    let selectedProductId = null;
+    let cart = [];
+    let dashboardTab = 'products';
+    let editingProductId = null;
+    let editingCategoryId = null;
+    let editingUserId = null;
+    let editingCustomerId = null;
+    let activeDetailImage = null;
+    let selectedVariantId = null;
+    let customDesignDataUrl = null;
+    let customDesignNote = '';
+    let supportModalMode = null; // 'customer' | 'admin_to_host'
+
+    function saveState() {
+      localStorage.setItem(STORE_DB_KEY, JSON.stringify(state));
+      // Sync back to host registry if running in host master
+      if (IS_HOST_MASTER) {
+        const reg = getSoldStoresRegistry();
+        const idx = reg.findIndex(s => s.storeId === state.storeId);
+        if (idx !== -1) {
+          reg[idx].storeData = JSON.parse(JSON.stringify(state));
+          saveSoldStoresRegistry(reg);
+        }
+      }
+    }
+
+    function readFileAsDataURL(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Strict rule: License info/key input NEVER appears in normal browsing or for logged-in customers.
+    // Only shown to the store owner (super_admin) when logged in. Never shown in host master store view.
+    function renderOwnerLicenseBox() {
+      const box = document.getElementById('owner-license-panel');
+      if (!box) return;
+
+      const isStoreOwner = !IS_HOST_MASTER && currentUser && currentUser.role === 'super_admin';
+      if (!isStoreOwner) {
+        box.classList.add('hidden');
+        box.innerHTML = '';
+        return;
+      }
+
+      const lic = JSON.parse(localStorage.getItem('maf_active_store_license') || 'null');
+      const active = isStoreLicenseActive();
+      const isAr = state.lang === 'ar';
+
+      let statusText = isAr ? 'غير مفعّل (وضع تجريبي)' : 'Inactive (Trial)';
+      let expiryText = isAr ? 'غير محدد' : 'N/A';
+      let badgeClass = 'bg-amber-100 text-amber-800';
+
+      if (active && lic) {
+        const daysLeft = Math.max(0, Math.ceil((new Date(lic.expiryDate) - new Date()) / (1000 * 60 * 60 * 24)));
+        statusText = isAr ? `مفعّل (${daysLeft} يوم متبقي)` : `Active (${daysLeft} days left)`;
+        expiryText = lic.expiryDate;
+        badgeClass = daysLeft <= 10 ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800';
+      }
+
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 mb-6 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1 text-xs">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-extrabold text-slate-900">🔑 ${isAr ? 'حالة ترخيص المتجر ومدة الاشتراك (خاص بالمدير العام):' : 'Store License & Subscription Status (Owner Only):'}</span>
+              <span class="px-2.5 py-0.5 rounded-full font-bold ${badgeClass}">${statusText}</span>
+              <span class="font-mono bg-slate-100 px-2 py-0.5 rounded text-slate-700">ID: ${state.storeId}</span>
+            </div>
+            <div class="text-slate-600">
+              ${isAr ? 'تاريخ انتهاء الاشتراك:' : 'Subscription Expiry:'} <strong>${expiryText}</strong>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <input type="text" id="owner-lic-id" value="${state.storeId}" placeholder="Store ID" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono uppercase w-32">
+            <input type="text" id="owner-lic-key" maxlength="29" oninput="formatKeyInput(this)" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" class="border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono uppercase w-60">
+            <button type="button" onclick="activateFromOwnerPanel()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-bold transition">
+              ${isAr ? 'تفعيل / تجديد' : 'Activate / Renew'}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function activateFromOwnerPanel() {
+      const storeId = (document.getElementById('owner-lic-id')?.value || '').trim().toUpperCase();
+      const key = (document.getElementById('owner-lic-key')?.value || '').trim().toUpperCase();
+      if (!storeId || !key) return alert('يرجى إدخال معرف المتجر ومفتاح التفعيل!');
+
+      const reg = getSoldStoresRegistry();
+      let matched = reg.find(s => s.storeId === storeId && s.activationKey === key && s.status !== 'suspended');
+
+      if (!matched) {
+        const durations = [7, 14, 30, 60, 90, 180, 365, 730, 3650];
+        for (const d of durations) {
+          if (computeBoundKey(storeId, d) === key) {
+            matched = { storeId, days: d, activationKey: key };
+            break;
+          }
+        }
+      }
+
+      if (!matched) return alert('مفتاح التفعيل غير صحيح أو غير مطابق لمعرف المتجر!');
+
+      const days = matched.days || 365;
+      const expiryDate = new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+      localStorage.setItem('maf_active_store_license', JSON.stringify({
+        active: true,
+        storeId,
+        key,
+        days,
+        expiryDate,
+        activatedAt: new Date().toISOString().split('T')[0]
+      }));
+      sessionStorage.setItem('maf_bound_store_id', storeId);
+      alert(`تم تفعيل المتجر (${storeId}) بنجاح لمدة ${days} يوم حتى ${expiryDate}!`);
+      renderOwnerLicenseBox();
+    }
+
+    function toggleLanguage() {
+      state.lang = state.lang === 'ar' ? 'en' : 'ar';
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('lang-btn').textContent = state.lang === 'ar' ? 'English' : 'عربي';
+      document.getElementById('store-title').textContent = state.lang === 'ar' ? 'متجر مصطفى الفحماوي' : 'Mustafa Al-Fahmawi Store';
+      document.getElementById('store-subtitle').textContent = state.lang === 'ar' ? 'الجودة والثقة في مكان واحد' : 'Quality & Trust in One Place';
+      document.getElementById('search-input').placeholder = state.lang === 'ar'
+        ? 'ابحث بالاسم أو رقم ID المنتج (مثل: 1001)...'
+        : 'Search by product name or ID (e.g. 1001)...';
+      document.getElementById('news-ticker-text').textContent = state.newsTicker[state.lang];
+      document.getElementById('footer-rights').textContent = state.lang === 'ar'
+        ? 'جميع الحقوق محفوظة لدى مصطفى الفحماوي © 2026'
+        : 'All Rights Reserved to Mustafa Al-Fahmawi © 2026';
+      saveState();
+      renderAuthHeader();
+      renderView();
+    }
+
+    function navigate(view, param = null) {
+      currentView = view;
+      if (view === 'product-detail') {
+        selectedProductId = param;
+        activeDetailImage = null;
+        customDesignDataUrl = null;
+        customDesignNote = '';
+        const prod = state.products.find(x => x.id === param);
+        selectedVariantId = (prod && prod.variants && prod.variants.length > 0) ? prod.variants[0].id : null;
+      }
+      renderView();
+      window.scrollTo(0, 0);
+    }
+
+    function selectCategory(catId) {
+      selectedCategory = catId;
+      renderStore(document.getElementById('app-content'));
+    }
+
+    function renderAuthHeader() {
+      const authArea = document.getElementById('auth-area');
+      const dashBtn = document.getElementById('dashboard-nav-btn');
+      const isAr = state.lang === 'ar';
+
+      if (!currentUser) {
+        dashBtn.classList.add('hidden');
+        dashBtn.classList.remove('flex');
+        authArea.innerHTML = `
+          <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <input type="text" id="quick-user" placeholder="${isAr ? 'اسم المستخدم' : 'Username'}" class="w-24 sm:w-28 bg-white px-2 py-1 rounded-lg text-xs border border-slate-200 outline-none">
+            <input type="password" id="quick-pass" placeholder="${isAr ? 'كلمة المرور' : 'Password'}" class="w-20 sm:w-24 bg-white px-2 py-1 rounded-lg text-xs border border-slate-200 outline-none">
+            <button type="button" onclick="quickLogin()" class="bg-slate-900 text-white px-3 py-1 rounded-lg text-xs font-bold hover:bg-slate-800">${isAr ? 'دخول' : 'Login'}</button>
+            <button type="button" onclick="navigate('register')" class="bg-indigo-600 text-white px-3 py-1 rounded-lg text-xs font-bold hover:bg-indigo-700">${isAr ? 'تسجيل' : 'Register'}</button>
+          </div>
+        `;
+      } else {
+        if (currentUser.role === 'super_admin' || currentUser.role === 'staff') {
+          dashBtn.classList.remove('hidden');
+          dashBtn.classList.add('flex');
+          document.getElementById('dash-btn-label').textContent = isAr ? 'لوحة التحكم' : 'Dashboard';
+        } else {
+          dashBtn.classList.add('hidden');
+          dashBtn.classList.remove('flex');
+        }
+        authArea.innerHTML = `
+          <div class="flex items-center gap-2 bg-slate-100 px-3 py-1 rounded-xl border border-slate-200">
+            <img src="${currentUser.avatar}" class="w-7 h-7 rounded-full object-cover border border-indigo-400">
+            <div class="text-xs">
+              <div class="font-bold text-slate-900">${currentUser.username}</div>
+              <div class="text-[10px] text-indigo-600 font-semibold">${currentUser.role}</div>
+            </div>
+            <button type="button" onclick="logout()" class="text-rose-600 hover:bg-rose-50 px-2 py-1 rounded-lg text-xs font-bold">${isAr ? 'خروج' : 'Logout'}</button>
+          </div>
+        `;
+      }
+      renderOwnerLicenseBox();
+    }
+
+    function quickLogin() {
+      const u = document.getElementById('quick-user').value.trim();
+      const p = document.getElementById('quick-pass').value.trim();
+      const foundUser = state.users.find(x => x.username === u && x.password === p)
+        || state.customers.find(x => x.username === u && x.password === p);
+      if (foundUser) {
+        currentUser = foundUser;
+        renderAuthHeader();
+        renderView();
+      } else {
+        alert('بيانات الدخول غير صحيحة! استخدم admin / 123 أو staff / 123 أو customer / 123');
+      }
+    }
+
+    function logout() {
+      currentUser = null;
+      cart = [];
+      document.getElementById('cart-count').textContent = '0';
+      renderAuthHeader();
+      navigate('store');
+    }
+
+    function renderView() {
+      renderOwnerLicenseBox();
+      const container = document.getElementById('app-content');
+      if (currentView === 'store') renderStore(container);
+      else if (currentView === 'register') renderRegister(container);
+      else if (currentView === 'product-detail') renderProductDetail(container);
+      else if (currentView === 'cart') renderCart(container);
+      else if (currentView === 'dashboard') renderDashboard(container);
+    }
+
+    function getEffectivePrice(product, variantId = null) {
+      if (product.productType === 'variants' && product.variants && product.variants.length > 0) {
+        const v = product.variants.find(item => item.id === variantId) || product.variants[0];
+        return Number(v.price || product.price);
+      }
+      const hasDiscount = product.discountPrice !== null && product.discountPrice !== undefined && Number(product.discountPrice) > 0;
+      return hasDiscount ? Number(product.discountPrice) : Number(product.price);
+    }
+
+    function renderStore(container) {
+      const isAr = state.lang === 'ar';
+      const adsHtml = state.ads.map(ad => `
+        <a href="${ad.link}" class="block mb-6 rounded-2xl overflow-hidden shadow-md border border-slate-200 relative group">
+          <img src="${ad.mediaUrl}" class="w-full h-44 sm:h-60 object-cover group-hover:scale-105 transition duration-500">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex items-end p-6">
+            <div>
+              <span class="bg-amber-400 text-slate-900 text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">${isAr ? 'مساحة إعلانية' : 'Sponsored'}</span>
+              <h3 class="text-white font-bold text-lg sm:text-2xl mt-1">${ad.title}</h3>
+            </div>
+          </div>
+        </a>
+      `).join('');
+
+      container.innerHTML = `
+        ${adsHtml}
+        <div class="flex flex-col lg:flex-row gap-6">
+          <aside class="w-full lg:w-64 shrink-0">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 sticky top-24">
+              <h2 class="font-extrabold text-base text-slate-900 mb-3">📂 ${isAr ? 'التصنيفات' : 'Categories'}</h2>
+              <ul class="space-y-1.5">
+                ${state.categories.map(cat => `
+                  <li>
+                    <button type="button" onclick="selectCategory('${cat.id}')"
+                      class="w-full text-start px-3 py-2 rounded-xl text-sm font-semibold transition flex items-center justify-between ${selectedCategory === cat.id ? 'bg-indigo-600 text-white' : 'hover:bg-slate-100 text-slate-700'}">
+                      <span>${isAr ? cat.ar : cat.en}</span>
+                      <span>${isAr ? '‹' : '›'}</span>
+                    </button>
+                  </li>
+                `).join('')}
+              </ul>
+            </div>
+          </aside>
+          <div class="flex-1">
+            <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6"></div>
+          </div>
+        </div>
+      `;
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('products-grid');
+      if (!grid) return;
+      const isAr = state.lang === 'ar';
+      const search = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+
+      const filtered = state.products.filter(p => {
+        if (!p.approved) return false;
+        if (selectedCategory !== 'all' && p.category !== selectedCategory) return false;
+        if (!search) return true;
+        const titleAr = (p.nameAr || '').toLowerCase();
+        const titleEn = (p.nameEn || '').toLowerCase();
+        const pid = String(p.id || '').toLowerCase();
+        return titleAr.includes(search) || titleEn.includes(search) || pid.includes(search);
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full bg-white rounded-2xl p-12 text-center border border-slate-200 text-slate-500 font-bold">${isAr ? 'لا توجد منتجات مطابقة لبحثك.' : 'No matching products found.'}</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const hasDiscount = p.productType === 'default' && p.discountPrice !== null && p.discountPrice !== undefined && Number(p.discountPrice) > 0;
+        const displayPrice = getEffectivePrice(p);
+        const inCart = cart.find(c => c.productId === p.id);
+        const qty = inCart ? inCart.qty : 0;
+
+        const typeBadge = p.productType === 'variants'
+          ? (isAr ? 'قياسات وألوان متعددة' : 'Multi-Variant')
+          : (p.productType === 'customize' ? (isAr ? 'تصميم مخصص Customize' : 'Customize') : '');
+
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-lg transition flex flex-col">
+            <div class="relative h-52 bg-slate-100 overflow-hidden group">
+              <img src="${p.image}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+              <span class="absolute top-3 left-3 bg-slate-900/80 text-white text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-lg">ID: ${p.id}</span>
+              ${hasDiscount ? `<span class="absolute top-3 right-3 bg-rose-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-full shadow">${isAr ? (p.discountReasonAr || 'خصم خاص') : (p.discountReasonEn || 'SALE')}</span>` : ''}
+              ${typeBadge ? `<span class="absolute bottom-3 right-3 bg-indigo-700/90 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-full">${typeBadge}</span>` : ''}
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-4">
+              <div>
+                <h3 class="font-bold text-slate-900 text-base line-clamp-1">${isAr ? p.nameAr : p.nameEn}</h3>
+                <p class="text-xs text-slate-500 line-clamp-2 mt-1">${isAr ? (p.descAr || '') : (p.descEn || p.descAr || '')}</p>
+                <div class="mt-2 flex items-center gap-2">
+                  ${hasDiscount ? `
+                    <span class="text-slate-400 line-through text-sm font-semibold">$${p.price}</span>
+                    <span class="text-rose-600 font-extrabold text-xl">$${p.discountPrice}</span>
+                  ` : `
+                    <span class="text-slate-900 font-extrabold text-xl">${p.productType === 'variants' ? (isAr ? 'من ' : 'From ') : ''}$${displayPrice}</span>
+                  `}
+                </div>
+              </div>
+              <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
+                <button type="button" onclick="updateCart('${p.id}', 1)" class="bg-indigo-600 hover:bg-indigo-700 text-white w-9 h-9 rounded-xl font-bold flex items-center justify-center">+</button>
+                ${qty > 0 ? `
+                  <span class="font-bold text-sm px-2 text-slate-800">${qty}</span>
+                  <button type="button" onclick="updateCart('${p.id}', -1)" class="bg-rose-100 hover:bg-rose-200 text-rose-700 w-9 h-9 rounded-xl font-bold flex items-center justify-center">-</button>
+                ` : ''}
+                <button type="button" onclick="navigate('product-detail', '${p.id}')" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-800 py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                  <span>⚙️</span>
+                  <span>${isAr ? 'تحديد خيار' : 'Select Option'}</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateCart(productId, delta, variantObj = null, customImg = null, customNote = '') {
+      const prod = state.products.find(x => x.id === productId);
+      if (!prod) return;
+
+      const activeVariant = variantObj || ((prod.productType === 'variants' && prod.variants && prod.variants.length)
+        ? (prod.variants.find(v => v.id === selectedVariantId) || prod.variants[0])
+        : null);
+
+      const unitPrice = activeVariant ? Number(activeVariant.price) : getEffectivePrice(prod);
+      const variantLabel = activeVariant ? `${activeVariant.size} - ${activeVariant.color}` : '';
+      const finalCustomImg = customImg || customDesignDataUrl || null;
+      const finalCustomNote = customNote || customDesignNote || '';
+
+      const idx = cart.findIndex(c =>
+        c.productId === productId &&
+        (c.variantLabel || '') === variantLabel &&
+        (c.customImage || null) === finalCustomImg &&
+        (c.customNote || '') === finalCustomNote
+      );
+
+      if (idx === -1 && delta > 0) {
+        cart.push({
+          productId,
+          qty: 1,
+          unitPrice,
+          variantLabel,
+          customImage: finalCustomImg,
+          customNote: finalCustomNote
+        });
+      } else if (idx !== -1) {
+        cart[idx].qty += delta;
+        if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      }
+
+      document.getElementById('cart-count').textContent = cart.reduce((sum, item) => sum + item.qty, 0);
+      if (currentView === 'store') renderProducts();
+    }
+
+    function renderRegister(container) {
+      const isAr = state.lang === 'ar';
+      container.innerHTML = `
+        <div class="max-w-xl mx-auto bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-200">
+          <h2 class="text-2xl font-extrabold text-slate-900 mb-6">${isAr ? 'تسجيل حساب زبون جديد' : 'Register New Customer Account'}</h2>
+          <form onsubmit="handleRegister(event)" class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div><label class="block text-xs font-bold mb-1">${isAr ? 'اسم المستخدم *' : 'Username *'}</label><input type="text" id="reg-user" required class="w-full border rounded-xl p-2.5 text-sm"></div>
+              <div><label class="block text-xs font-bold mb-1">${isAr ? 'البريد الإلكتروني *' : 'Email *'}</label><input type="email" id="reg-email" required class="w-full border rounded-xl p-2.5 text-sm"></div>
+              <div><label class="block text-xs font-bold mb-1">${isAr ? 'كلمة المرور *' : 'Password *'}</label><input type="password" id="reg-pass" required class="w-full border rounded-xl p-2.5 text-sm"></div>
+              <div><label class="block text-xs font-bold mb-1">${isAr ? 'إعادة كلمة المرور *' : 'Confirm Password *'}</label><input type="password" id="reg-pass2" required class="w-full border rounded-xl p-2.5 text-sm"></div>
+              <div><label class="block text-xs font-bold mb-1">${isAr ? 'الجنس *' : 'Gender *'}</label><select id="reg-gender" required class="w-full border rounded-xl p-2.5 text-sm bg-white"><option value="male">${isAr ? 'ذكر' : 'Male'}</option><option value="female">${isAr ? 'أنثى' : 'Female'}</option></select></div>
+              <div><label class="block text-xs font-bold mb-1">${isAr ? 'تاريخ الميلاد *' : 'Date of Birth *'}</label><input type="date" id="reg-dob" required class="w-full border rounded-xl p-2.5 text-sm"></div>
+            </div>
+            <div><label class="block text-xs font-bold mb-1">${isAr ? 'العنوان الافتراضي *' : 'Default Address *'}</label><input type="text" id="reg-address" required class="w-full border rounded-xl p-2.5 text-sm"></div>
+            <button type="submit" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold hover:bg-indigo-700 transition">${isAr ? 'إكمال التسجيل' : 'Complete Registration'}</button>
+          </form>
+        </div>
+      `;
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const username = document.getElementById('reg-user').value.trim();
+      const pass = document.getElementById('reg-pass').value;
+      if (pass !== document.getElementById('reg-pass2').value) return alert('كلمتا المرور غير متطابقتين!');
+      const newCustomer = {
+        id: 'c' + Date.now(),
+        username,
+        password: pass,
+        email: document.getElementById('reg-email').value,
+        role: 'customer',
+        gender: document.getElementById('reg-gender').value,
+        address: document.getElementById('reg-address').value,
+        avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${username}`
+      };
+      state.customers.push(newCustomer);
+      saveState();
+      currentUser = newCustomer;
+      renderAuthHeader();
+      alert('تم التسجيل بنجاح!');
+      navigate('store');
+    }
+
+    async function handleCustomDesignUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      customDesignDataUrl = await readFileAsDataURL(file);
+      activeDetailImage = customDesignDataUrl;
+      renderProductDetail(document.getElementById('app-content'));
+    }
+
+    function createCanvasDesign() {
+      const text = (document.getElementById('custom-design-text')?.value || 'تصميمي الخاص').trim();
+      const bgColor = document.getElementById('custom-design-bg')?.value || '#1e1b4b';
+      const canvas = document.createElement('canvas');
+      canvas.width = 600;
+      canvas.height = 600;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = bgColor;
+      ctx.fillRect(0, 0, 600, 600);
+      ctx.strokeStyle = '#fbbf24';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(25, 25, 550, 550);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 38px Cairo, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 300, 300);
+      customDesignDataUrl = canvas.toDataURL('image/png');
+      activeDetailImage = customDesignDataUrl;
+      renderProductDetail(document.getElementById('app-content'));
+    }
+
+    function addCustomizedProductToCart(productId) {
+      const note = (document.getElementById('custom-design-note')?.value || '').trim();
+      customDesignNote = note;
+      if (!customDesignDataUrl) {
+        return alert('يرجى إنشاء تصميمك أو رفع صورة لتظهر للمدير العام والمشرف في قائمة الطلبات!');
+      }
+      updateCart(productId, 1, null, customDesignDataUrl, customDesignNote);
+      alert('تمت إضافة المنتج بتصميمك الخاص إلى السلة بنجاح!');
+    }
+
+    function renderProductDetail(container) {
+      const isAr = state.lang === 'ar';
+      const p = state.products.find(x => x.id === selectedProductId);
+      if (!p) return navigate('store');
+
+      const allImgs = [p.image, ...(p.extraImages || []), ...(customDesignDataUrl ? [customDesignDataUrl] : [])].filter(Boolean);
+      const mainImg = activeDetailImage || allImgs[0];
+      const hasDiscount = p.productType === 'default' && p.discountPrice !== null && p.discountPrice !== undefined && Number(p.discountPrice) > 0;
+      const currentPrice = getEffectivePrice(p, selectedVariantId);
+
+      let optionsHtml = '';
+      if (p.productType === 'variants' && p.variants && p.variants.length > 0) {
+        optionsHtml = `
+          <div class="bg-indigo-50/70 border border-indigo-200 rounded-2xl p-4 space-y-2.5">
+            <label class="block text-xs font-extrabold text-indigo-950">${isAr ? 'اختر القياس واللون والسعر المخصص:' : 'Select Size, Color & Variant Price:'}</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${p.variants.map(v => {
+                const active = selectedVariantId === v.id;
+                return `
+                  <button type="button" onclick="selectedVariantId='${v.id}'; renderProductDetail(document.getElementById('app-content'))"
+                    class="text-start p-2.5 rounded-xl border text-xs transition flex items-center justify-between ${active ? 'bg-indigo-600 text-white border-indigo-600 font-bold' : 'bg-white text-slate-800 border-slate-200 hover:border-indigo-400'}">
+                    <span>${isAr ? 'قياس' : 'Size'}: <strong>${v.size}</strong> — ${v.color}</span>
+                    <span class="font-extrabold">$${v.price}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else if (p.productType === 'customize') {
+        optionsHtml = `
+          <div class="bg-amber-50/80 border border-amber-300 rounded-2xl p-4 space-y-3">
+            <div class="font-extrabold text-xs text-amber-950">🎨 ${isAr ? 'خيارات المنتج المخصص (Customize): أنشئ تصميمك أو ارفع صورتك' : 'Customize Product: Create your design or upload an image'}</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <input type="text" id="custom-design-text" placeholder="${isAr ? 'نص التصميم...' : 'Design text...'}" class="sm:col-span-2 border rounded-xl px-3 py-2 text-xs bg-white">
+              <input type="color" id="custom-design-bg" value="#1e1b4b" class="w-full h-9 border rounded-xl p-1 bg-white cursor-pointer">
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="createCanvasDesign()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 px-3.5 py-2 rounded-xl text-xs font-extrabold transition">
+                ✨ ${isAr ? 'أنشئ تصميم بنفسك' : 'Create Your Design'}
+              </button>
+              <label class="bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer transition">
+                📤 ${isAr ? 'رفع صورة للتصميم' : 'Upload Design Image'}
+                <input type="file" accept="image/*" onchange="handleCustomDesignUpload(event)" class="hidden">
+              </label>
+            </div>
+            <div>
+              <input type="text" id="custom-design-note" value="${customDesignNote}" placeholder="${isAr ? 'ملاحظات إضافية للتصميم (اختياري)...' : 'Optional design notes...'}" class="w-full border rounded-xl px-3 py-2 text-xs bg-white">
+            </div>
+            ${customDesignDataUrl ? `<div class="text-[11px] font-bold text-emerald-700">✅ ${isAr ? 'تم تجهيز صورة التصميم المخصص وستُرسل مع الطلب.' : 'Custom design image ready.'}</div>` : ''}
+          </div>
+        `;
+      }
+
+      container.innerHTML = `
+        <button type="button" onclick="navigate('store')" class="mb-4 text-sm font-bold text-indigo-600 hover:underline">← ${isAr ? 'العودة للمتجر' : 'Back to Store'}</button>
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div class="space-y-3">
+            <img src="${mainImg}" class="w-full h-80 object-cover rounded-2xl border">
+            ${allImgs.length > 1 ? `
+              <div class="flex gap-2 overflow-x-auto pb-1">
+                ${allImgs.map(img => `
+                  <img src="${img}" onclick="activeDetailImage='${img}'; renderProductDetail(document.getElementById('app-content'))"
+                    class="w-16 h-16 object-cover rounded-xl border-2 cursor-pointer ${mainImg === img ? 'border-indigo-600' : 'border-slate-200'}">
+                `).join('')}
+              </div>
+            ` : ''}
+          </div>
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="bg-slate-900 text-white text-xs font-mono font-bold px-3 py-1 rounded-lg">ID: ${p.id}</span>
+              <span class="text-xs text-slate-600">🛒 ${isAr ? 'عدد مرات الشراء:' : 'Purchased:'} <strong>${p.salesCount}</strong></span>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900">${isAr ? p.nameAr : p.nameEn}</h2>
+            <p class="text-sm text-slate-700 leading-relaxed">${isAr ? (p.descAr || '') : (p.descEn || p.descAr || '')}</p>
+            <div class="flex items-center gap-3">
+              ${hasDiscount ? `<span class="text-slate-400 line-through text-lg">$${p.price}</span><span class="text-rose-600 font-extrabold text-3xl">$${p.discountPrice}</span>` : `<span class="text-slate-900 font-extrabold text-3xl">$${currentPrice}</span>`}
+            </div>
+            ${optionsHtml}
+            <div class="bg-slate-50 p-4 rounded-xl space-y-2 text-sm">
+              <p><strong>${isAr ? 'المواصفات:' : 'Specs:'}</strong> ${isAr ? p.specsAr : p.specsEn}</p>
+              <p><strong>${isAr ? 'دليل الاستعمال:' : 'Manual:'}</strong> ${isAr ? p.manualAr : p.manualEn}</p>
+            </div>
+            ${p.productType === 'customize'
+              ? `<button type="button" onclick="addCustomizedProductToCart('${p.id}')" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold hover:bg-indigo-700">+ ${isAr ? 'إضافة التصميم المخصص إلى السلة' : 'Add Custom Design to Cart'}</button>`
+              : `<button type="button" onclick="updateCart('${p.id}', 1); alert('تمت الإضافة للسلة')" class="w-full bg-indigo-600 text-white py-3 rounded-xl font-bold hover:bg-indigo-700">+ ${isAr ? 'إضافة إلى سلة المشتريات' : 'Add to Cart'}</button>`
+            }
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCart(container) {
+      const isAr = state.lang === 'ar';
+      if (cart.length === 0) {
+        container.innerHTML = `<div class="text-center py-16 bg-white rounded-2xl border font-bold text-slate-500">${isAr ? 'سلة المشتريات فارغة' : 'Cart is empty'}</div>`;
+        return;
+      }
+      let total = 0;
+      const itemsHtml = cart.map(item => {
+        const p = state.products.find(x => x.id === item.productId);
+        const unitPrice = Number(item.unitPrice || getEffectivePrice(p));
+        total += unitPrice * item.qty;
+        return `
+          <div class="flex items-center justify-between border-b py-3 text-sm gap-3">
+            <div class="flex items-center gap-3">
+              ${item.customImage ? `<img src="${item.customImage}" class="w-12 h-12 rounded-lg object-cover border-2 border-amber-400">` : `<img src="${p.image}" class="w-12 h-12 rounded-lg object-cover border">`}
+              <div>
+                <div class="font-bold">[${p.id}] ${isAr ? p.nameAr : p.nameEn} × ${item.qty}</div>
+                ${item.variantLabel ? `<div class="text-xs text-indigo-600 font-semibold">${item.variantLabel}</div>` : ''}
+                ${item.customNote ? `<div class="text-xs text-amber-700">${item.customNote}</div>` : ''}
+              </div>
+            </div>
+            <strong>$${unitPrice * item.qty}</strong>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="bg-white p-6 rounded-2xl border">${itemsHtml}<div class="mt-4 font-extrabold text-lg flex justify-between"><span>المجموع:</span><span class="text-rose-600">$${total}</span></div></div>
+          <div class="bg-white p-6 rounded-2xl border">
+            ${!currentUser ? `<p class="text-sm font-bold text-amber-700">يرجى تسجيل الدخول أو التسجيل لإتمام الطلب.</p>` : `
+              <form onsubmit="submitOrder(event, ${total})" class="space-y-3">
+                <input type="text" id="ord-name" value="${currentUser.username}" required placeholder="الاسم *" class="w-full border rounded-xl p-2.5 text-sm">
+                <input type="text" id="ord-addr" value="${currentUser.address || ''}" required placeholder="العنوان *" class="w-full border rounded-xl p-2.5 text-sm">
+                <div onclick="pinMapLocation(event)" class="h-28 bg-emerald-50 border border-dashed border-emerald-400 rounded-xl flex items-center justify-center cursor-pointer text-xs font-bold">
+                  <span id="map-pin-label">📍 انقر هنا لتحديد الموقع على الخريطة *</span>
+                </div>
+                <input type="hidden" id="ord-coords" required>
+                <select id="ord-pay" required class="w-full border rounded-xl p-2.5 text-sm bg-white">
+                  <option value="">-- طريقة الدفع * --</option>
+                  <option value="cod">الدفع عند الاستلام</option>
+                  <option value="visa">بطاقة Visa</option>
+                </select>
+                <button type="submit" class="w-full bg-emerald-600 text-white py-3 rounded-xl font-bold">تأكيد الطلب</button>
+              </form>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function pinMapLocation(e) {
+      const rect = e.currentTarget.getBoundingClientRect();
+      const lat = (31.95 + (e.clientY - rect.top) / 1000).toFixed(5);
+      const lng = (35.91 + (e.clientX - rect.left) / 1000).toFixed(5);
+      document.getElementById('ord-coords').value = `${lat}, ${lng}`;
+      document.getElementById('map-pin-label').textContent = `📍 الموقع المحدد: (${lat}, ${lng})`;
+    }
+
+    function submitOrder(e, total) {
+      e.preventDefault();
+      if (!document.getElementById('ord-coords').value) return alert('يرجى تحديد الموقع على الخريطة!');
+      state.orders.push({
+        id: 'ORD-' + Math.floor(1000 + Math.random() * 9000),
+        customerId: currentUser.id,
+        customerName: document.getElementById('ord-name').value,
+        address: document.getElementById('ord-addr').value,
+        coords: document.getElementById('ord-coords').value,
+        payment: document.getElementById('ord-pay').value,
+        items: JSON.parse(JSON.stringify(cart)),
+        total,
+        status: 'pending',
+        rejectionReason: ''
+      });
+      cart = [];
+      document.getElementById('cart-count').textContent = '0';
+      saveState();
+      alert('تم ارسال طلبك سيتم التواصل معك لتأكيد الطلب خلال 24 ساعه شكرا لتسوقك معنا');
+      navigate('store');
+    }
+
+    function toggleProductTypeFields() {
+      const type = document.getElementById('p-type')?.value || 'default';
+      const defaultBox = document.getElementById('p-default-fields');
+      const variantsBox = document.getElementById('p-variants-fields');
+      const customBox = document.getElementById('p-custom-fields');
+      if (defaultBox) defaultBox.classList.toggle('hidden', type !== 'default');
+      if (variantsBox) variantsBox.classList.toggle('hidden', type !== 'variants');
+      if (customBox) customBox.classList.toggle('hidden', type !== 'customize');
+    }
+
+    function addVariantRow(size = '', color = '', price = '') {
+      const list = document.getElementById('variants-rows-container');
+      if (!list) return;
+      const row = document.createElement('div');
+      row.className = 'variant-row grid grid-cols-1 sm:grid-cols-4 gap-2 bg-white p-2 rounded-xl border';
+      row.innerHTML = `
+        <input type="text" value="${size}" placeholder="القياس (مثال: XL)" class="var-size border rounded-lg p-2 text-xs">
+        <input type="text" value="${color}" placeholder="اللون (مثال: أسود)" class="var-color border rounded-lg p-2 text-xs">
+        <input type="number" step="0.01" value="${price}" placeholder="سعر هذا الخيار ($)" class="var-price border rounded-lg p-2 text-xs">
+        <button type="button" onclick="this.parentElement.remove()" class="bg-rose-100 text-rose-700 rounded-lg text-xs font-bold py-1.5">حذف الخيار</button>
+      `;
+      list.appendChild(row);
+    }
+
+    function renderDashboard(container) {
+      if (!currentUser || currentUser.role === 'customer') return navigate('store');
+      const isSuperAdmin = currentUser.role === 'super_admin';
+
+      const tabs = isSuperAdmin ? [
+        { id: 'products', label: 'المنتجات والخصومات' },
+        { id: 'staff_approvals', label: 'طلبات الموظفين' },
+        { id: 'orders_pending', label: 'الطلبات المعلقة' },
+        { id: 'orders_delivery', label: 'تأكيد استلام الطلب' },
+        { id: 'categories', label: 'التصنيفات' },
+        { id: 'users', label: 'المستخدمون' },
+        { id: 'customers', label: 'الزبائن' },
+        { id: 'ai_support_builder', label: 'الذكاء الاصطناعي والدعم' },
+        { id: 'marketing', label: 'الشريط الإخباري' }
+      ] : [
+        { id: 'products', label: 'إضافة منتج (للموافقة)' },
+        { id: 'orders_pending', label: 'مراجعة طلبات الزبائن' },
+        { id: 'orders_delivery', label: 'تأكيد استلام الطلب' }
+      ];
+
+      if (!tabs.some(t => t.id === dashboardTab)) dashboardTab = tabs[0].id;
+
+      container.innerHTML = `
+        <div class="bg-white rounded-2xl shadow-sm border overflow-hidden">
+          <div class="bg-slate-900 text-white p-4 flex flex-wrap gap-2">
+            ${tabs.map(t => `<button type="button" onclick="dashboardTab='${t.id}'; editingProductId=null; editingCategoryId=null; editingUserId=null; editingCustomerId=null; renderDashboard(document.getElementById('app-content'))" class="px-3.5 py-2 rounded-xl text-xs font-bold ${dashboardTab === t.id ? 'bg-indigo-600' : 'bg-slate-800'}">${t.label}</button>`).join('')}
+          </div>
+          <div class="p-6" id="dash-body"></div>
+        </div>
+      `;
+      renderDashboardTab();
+    }
+
+    function renderDashboardTab() {
+      const body = document.getElementById('dash-body');
+      const isSuperAdmin = currentUser.role === 'super_admin';
+
+      if (dashboardTab === 'products') {
+        const editProd = editingProductId ? state.products.find(p => p.id === editingProductId) : null;
+        const autoId = editProd ? editProd.id : String(state.nextProductId);
+        const pType = editProd ? (editProd.productType || 'default') : 'default';
+        const initialVariants = (editProd && editProd.variants && editProd.variants.length)
+          ? editProd.variants
+          : [{ id: 'v_init', size: 'M', color: 'أسود', price: editProd ? editProd.price : 30 }];
+
+        body.innerHTML = `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-6">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-extrabold text-sm text-slate-900">${editProd ? `تعديل المنتج (ID: ${editProd.id})` : 'إضافة منتج جديد'}</h3>
+              ${editProd ? `<button type="button" onclick="editingProductId=null; renderDashboardTab()" class="text-xs text-rose-600 font-bold">إلغاء التعديل</button>` : ''}
+            </div>
+            <form onsubmit="saveProductForm(event)" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">نوع / فئة المنتج *</label>
+                <select id="p-type" onchange="toggleProductTypeFields()" class="w-full border rounded-lg p-2 text-xs bg-white font-bold">
+                  <option value="default" ${pType === 'default' ? 'selected' : ''}>1 - منتج افتراضي</option>
+                  <option value="variants" ${pType === 'variants' ? 'selected' : ''}>2 - منتج متعدد القياسات والتفاصيل</option>
+                  <option value="customize" ${pType === 'customize' ? 'selected' : ''}>3 - منتج Customize</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">رقم ID المنتج (تلقائي وقابل للتعديل) *</label>
+                <input type="text" id="p-id" value="${autoId}" required class="w-full border rounded-lg p-2 text-xs font-mono bg-white">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">التصنيف *</label>
+                <select id="p-cat" class="w-full border rounded-lg p-2 text-xs bg-white">
+                  ${state.categories.filter(c => c.id !== 'all').map(c => `<option value="${c.id}" ${editProd && editProd.category === c.id ? 'selected' : ''}>${c.ar}</option>`).join('')}
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">اسم المنتج بالعربي *</label>
+                <input type="text" id="p-name-ar" value="${editProd ? editProd.nameAr : ''}" required class="w-full border rounded-lg p-2 text-xs bg-white">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">اسم المنتج بالإنجليزي *</label>
+                <input type="text" id="p-name-en" value="${editProd ? editProd.nameEn : ''}" required class="w-full border rounded-lg p-2 text-xs bg-white">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">السعر الأساسي / الافتراضي ($) *</label>
+                <input type="number" step="0.01" id="p-price" value="${editProd ? editProd.price : ''}" required class="w-full border rounded-lg p-2 text-xs bg-white">
+              </div>
+
+              <!-- القسم الأول: منتج افتراضي -->
+              <div id="p-default-fields" class="sm:col-span-3 ${pType !== 'default' ? 'hidden' : ''} bg-white p-3 rounded-xl border space-y-2">
+                <div class="text-xs font-bold text-slate-800">خصومات المنتج الافتراضي</div>
+                ${isSuperAdmin ? `
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input type="number" step="0.01" id="p-disc" value="${editProd && editProd.discountPrice ? editProd.discountPrice : ''}" placeholder="سعر الخصم ($)" class="border rounded-lg p-2 text-xs">
+                    <input type="text" id="p-disc-reason" value="${editProd ? (editProd.discountReasonAr || '') : ''}" placeholder="سبب أو مناسبة الخصم" class="border rounded-lg p-2 text-xs">
+                  </div>
+                ` : '<div class="text-[11px] text-slate-500">الخصومات تُدار من قبل المدير العام.</div>'}
+              </div>
+
+              <!-- القسم الثاني: منتج متعدد القياسات واللون مع سعر لكل خيار -->
+              <div id="p-variants-fields" class="sm:col-span-3 ${pType !== 'variants' ? 'hidden' : ''} bg-indigo-50/70 p-3 rounded-xl border border-indigo-200 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-indigo-950">القياسات والألوان المتوفرة وسعر كل خيار</span>
+                  <button type="button" onclick="addVariantRow()" class="bg-indigo-600 text-white px-3 py-1 rounded-lg text-xs font-bold">+ إضافة قياس ولون</button>
+                </div>
+                <div id="variants-rows-container" class="space-y-2"></div>
+              </div>
+
+              <!-- القسم الثالث: منتج Customize -->
+              <div id="p-custom-fields" class="sm:col-span-3 ${pType !== 'customize' ? 'hidden' : ''} bg-amber-50 p-3 rounded-xl border border-amber-300 text-xs text-amber-950 font-semibold">
+                سيظهر للزبون عند فتح المنتج زر "أنشئ تصميم بنفسك" وزر "رفع صورة" لإرفاق تصميمه مع الطلب.
+              </div>
+
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">وصف المنتج *</label>
+                <textarea id="p-desc" rows="2" required class="w-full border rounded-lg p-2 text-xs bg-white">${editProd ? (editProd.descAr || '') : ''}</textarea>
+              </div>
+
+              <div class="sm:col-span-2">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">رابط الصورة الرئيسية</label>
+                <input type="text" id="p-img-url" value="${editProd ? editProd.image : ''}" placeholder="https://..." class="w-full border rounded-lg p-2 text-xs bg-white">
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">رفع صورة من الجهاز</label>
+                <input type="file" id="p-img-file" accept="image/*" class="w-full border rounded-lg p-1.5 text-xs bg-white">
+              </div>
+
+              <div class="sm:col-span-3">
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">رفع صور أخرى إضافية للمنتج</label>
+                <input type="file" id="p-extra-files" accept="image/*" multiple class="w-full border rounded-lg p-1.5 text-xs bg-white">
+              </div>
+
+              <button type="submit" class="sm:col-span-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg py-2.5 px-4 text-xs font-bold">
+                ${editProd ? 'حفظ التعديلات على المنتج' : (isSuperAdmin ? 'نشر المنتج' : 'إرسال لموافقة المدير العام')}
+              </button>
+            </form>
+          </div>
+
+          <script>
+            setTimeout(() => {
+              const c = document.getElementById('variants-rows-container');
+              if (c && c.children.length === 0) {
+                ${initialVariants.map(v => `addVariantRow("${v.size}", "${v.color}", "${v.price}");`).join('')}
+              }
+            }, 0);
+          <\/script>
+
+          ${isSuperAdmin ? `
+            <h3 class="font-extrabold text-sm text-slate-900 mb-3">قائمة المنتجات المنشورة</h3>
+            <div class="space-y-2">
+              ${state.products.filter(p => p.approved).map(p => `
+                <div class="flex flex-wrap items-center justify-between gap-2 border rounded-xl p-3 text-xs bg-white">
+                  <div class="flex items-center gap-3">
+                    <img src="${p.image}" class="w-10 h-10 rounded-lg object-cover border">
+                    <div>
+                      <span class="font-mono bg-slate-100 px-2 py-0.5 rounded font-bold">ID: ${p.id}</span>
+                      <strong class="mx-1">${p.nameAr}</strong>
+                      <span class="text-indigo-700 font-semibold">[${p.productType || 'default'}]</span>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <button type="button" onclick="startEditProduct('${p.id}')" class="bg-amber-500 text-slate-950 px-3 py-1 rounded-lg font-bold">تعديل</button>
+                    <button type="button" onclick="deleteProduct('${p.id}')" class="bg-rose-600 text-white px-3 py-1 rounded-lg font-bold">حذف</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
+        `;
+
+        // Populate initial variant rows cleanly
+        const vContainer = document.getElementById('variants-rows-container');
+        if (vContainer) {
+          vContainer.innerHTML = '';
+          initialVariants.forEach(v => addVariantRow(v.size, v.color, v.price));
+        }
+      } else if (dashboardTab === 'staff_approvals' && isSuperAdmin) {
+        const pendingProds = state.products.filter(p => !p.approved);
+        body.innerHTML = pendingProds.length ? pendingProds.map(p => `
+          <div class="flex flex-wrap items-center justify-between gap-3 border p-4 rounded-xl mb-3 text-xs">
+            <div><span class="font-mono bg-slate-100 px-2 py-0.5 rounded font-bold">ID: ${p.id}</span> <strong>${p.nameAr}</strong> ($${p.price}) — بواسطة: <strong>${p.createdBy}</strong></div>
+            <div class="flex gap-2">
+              <button type="button" onclick="approveProduct('${p.id}')" class="bg-emerald-600 text-white px-4 py-1.5 rounded-lg font-bold">قبول ونشر</button>
+              <button type="button" onclick="rejectStaffProduct('${p.id}')" class="bg-rose-600 text-white px-4 py-1.5 rounded-lg font-bold">رفض</button>
+            </div>
+          </div>
+        `).join('') : '<p class="text-xs text-slate-500">لا توجد طلبات منتجات معلقة من الموظفين.</p>';
+      } else if (dashboardTab === 'orders_pending') {
+        const list = state.orders.filter(o => o.status === 'pending' || o.status === 'rejected_by_staff');
+        body.innerHTML = list.length ? list.map(o => `
+          <div class="border p-4 rounded-2xl mb-3 text-xs space-y-3 bg-slate-50">
+            <div class="flex flex-wrap justify-between gap-2">
+              <div><strong>#${o.id}</strong> - ${o.customerName} ($${o.total}) ${o.rejectionReason ? `<span class="text-rose-600 font-bold">| سبب الرفض: ${o.rejectionReason}</span>` : ''}</div>
+              <span class="text-slate-500">${o.address}</span>
+            </div>
+            <div class="space-y-2">
+              ${(o.items || []).map(it => {
+                const pr = state.products.find(x => x.id === it.productId) || { nameAr: 'منتج' };
+                return `
+                  <div class="bg-white border rounded-xl p-2.5 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <strong>${pr.nameAr}</strong> × ${it.qty}
+                      ${it.variantLabel ? `<span class="text-indigo-600 font-semibold">(${it.variantLabel})</span>` : ''}
+                      ${it.customNote ? `<div class="text-amber-700 mt-0.5">ملاحظة التصميم: ${it.customNote}</div>` : ''}
+                    </div>
+                    ${it.customImage ? `<div class="flex items-center gap-2"><span class="text-[11px] font-bold text-amber-800">تصميم الزبون:</span><img src="${it.customImage}" class="w-16 h-16 rounded-lg object-cover border-2 border-amber-400"></div>` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="acceptOrder('${o.id}')" class="bg-emerald-600 text-white px-4 py-1.5 rounded-lg font-bold">قبول</button>
+              <button type="button" onclick="rejectOrder('${o.id}')" class="bg-rose-600 text-white px-4 py-1.5 rounded-lg font-bold">رفض</button>
+            </div>
+          </div>
+        `).join('') : '<p class="text-xs text-slate-500">لا توجد طلبات معلقة.</p>';
+      } else if (dashboardTab === 'orders_delivery') {
+        body.innerHTML = state.orders.filter(o => o.status === 'accepted').map(o => `<div class="flex justify-between border p-3 rounded-xl mb-2 text-xs"><span>#${o.id} - ${o.customerName}</span><button type="button" onclick="confirmDelivery('${o.id}', true)" class="bg-indigo-600 text-white px-3 py-1 rounded">تأكيد الاستلام (تفعيل التقييم)</button></div>`).join('') || 'لا توجد طلبات في قائمة تأكيد الاستلام.';
+      } else if (dashboardTab === 'categories' && isSuperAdmin) {
+        const editCat = editingCategoryId ? state.categories.find(c => c.id === editingCategoryId) : null;
+        body.innerHTML = `
+          <div class="flex flex-wrap gap-2 mb-4 bg-slate-50 p-3 rounded-xl border">
+            <input type="text" id="cat-ar" value="${editCat ? editCat.ar : ''}" placeholder="اسم التصنيف بالعربي" class="border rounded-lg p-2 text-xs bg-white">
+            <input type="text" id="cat-en" value="${editCat ? editCat.en : ''}" placeholder="اسم التصنيف بالإنجليزي" class="border rounded-lg p-2 text-xs bg-white">
+            <button type="button" onclick="saveCategory()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-xs font-bold">${editCat ? 'حفظ التعديل' : 'إضافة تصنيف'}</button>
+            ${editCat ? `<button type="button" onclick="editingCategoryId=null; renderDashboardTab()" class="bg-slate-300 text-slate-800 px-3 py-2 rounded-lg text-xs font-bold">إلغاء</button>` : ''}
+          </div>
+          <div class="space-y-2">
+            ${state.categories.filter(c => c.id !== 'all').map(c => `
+              <div class="flex justify-between items-center border rounded-xl p-3 text-xs">
+                <span><strong>${c.ar}</strong> / ${c.en}</span>
+                <div class="flex gap-2">
+                  <button type="button" onclick="editingCategoryId='${c.id}'; renderDashboardTab()" class="bg-amber-500 text-slate-950 px-3 py-1 rounded-lg font-bold">تعديل</button>
+                  <button type="button" onclick="deleteCategory('${c.id}')" class="bg-rose-600 text-white px-3 py-1 rounded-lg font-bold">حذف</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (dashboardTab === 'users' && isSuperAdmin) {
+        const editU = editingUserId ? state.users.find(u => u.id === editingUserId) : null;
+        body.innerHTML = `
+          <form onsubmit="saveAdminUser(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 mb-4 bg-slate-50 p-3 rounded-xl border">
+            <input type="text" id="u-name" value="${editU ? editU.username : ''}" required placeholder="اسم المستخدم" class="border rounded-lg p-2 text-xs bg-white">
+            <input type="text" id="u-pass" value="${editU ? editU.password : ''}" required placeholder="كلمة المرور" class="border rounded-lg p-2 text-xs bg-white">
+            <input type="email" id="u-email" value="${editU ? editU.email : ''}" required placeholder="البريد الإلكتروني" class="border rounded-lg p-2 text-xs bg-white">
+            <select id="u-role" class="border rounded-lg p-2 text-xs bg-white">
+              <option value="staff" ${editU && editU.role === 'staff' ? 'selected' : ''}>موظف (staff)</option>
+              <option value="super_admin" ${editU && editU.role === 'super_admin' ? 'selected' : ''}>مدير عام (super_admin)</option>
+            </select>
+            <div class="sm:col-span-4 flex gap-2">
+              <button type="submit" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-xs font-bold">${editU ? 'حفظ تعديلات المستخدم' : 'إضافة مستخدم جديد'}</button>
+              ${editU ? `<button type="button" onclick="editingUserId=null; renderDashboardTab()" class="bg-slate-300 text-slate-800 px-3 py-2 rounded-lg text-xs font-bold">إلغاء</button>` : ''}
+            </div>
+          </form>
+          <div class="space-y-2">
+            ${state.users.map(u => `
+              <div class="flex flex-wrap justify-between items-center border rounded-xl p-3 text-xs">
+                <div><strong>${u.username}</strong> (${u.role}) — ${u.email} | كلمة المرور: <span class="font-mono">${u.password}</span></div>
+                <div class="flex gap-2">
+                  <button type="button" onclick="editingUserId='${u.id}'; renderDashboardTab()" class="bg-amber-500 text-slate-950 px-3 py-1 rounded-lg font-bold">تعديل</button>
+                  ${u.id !== 'u1' ? `<button type="button" onclick="deleteAdminUser('${u.id}')" class="bg-rose-600 text-white px-3 py-1 rounded-lg font-bold">حذف</button>` : ''}
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (dashboardTab === 'customers' && isSuperAdmin) {
+        const editC = editingCustomerId ? state.customers.find(c => c.id === editingCustomerId) : null;
+        body.innerHTML = `
+          ${editC ? `
+            <form onsubmit="saveCustomerEdit(event)" class="grid grid-cols-1 sm:grid-cols-4 gap-2 mb-4 bg-amber-50 p-3 rounded-xl border border-amber-200">
+              <input type="text" id="c-name" value="${editC.username}" required placeholder="اسم الزبون" class="border rounded-lg p-2 text-xs bg-white">
+              <input type="text" id="c-pass" value="${editC.password}" required placeholder="كلمة المرور" class="border rounded-lg p-2 text-xs bg-white">
+              <input type="email" id="c-email" value="${editC.email}" required placeholder="البريد الإلكتروني" class="border rounded-lg p-2 text-xs bg-white">
+              <input type="text" id="c-addr" value="${editC.address || ''}" required placeholder="العنوان" class="border rounded-lg p-2 text-xs bg-white">
+              <div class="sm:col-span-4 flex gap-2">
+                <button type="submit" class="bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-bold">حفظ تعديلات الزبون</button>
+                <button type="button" onclick="editingCustomerId=null; renderDashboardTab()" class="bg-slate-300 text-slate-800 px-3 py-2 rounded-lg text-xs font-bold">إلغاء</button>
+              </div>
+            </form>
+          ` : ''}
+          <div class="space-y-2">
+            ${state.customers.map(c => `
+              <div class="flex flex-wrap justify-between items-center border rounded-xl p-3 text-xs">
+                <div><strong>${c.username}</strong> — ${c.email} | العنوان: ${c.address || '-'} | كلمة المرور: <span class="font-mono">${c.password}</span></div>
+                <div class="flex gap-2">
+                  <button type="button" onclick="editingCustomerId='${c.id}'; renderDashboardTab()" class="bg-amber-500 text-slate-950 px-3 py-1 rounded-lg font-bold">تعديل</button>
+                  <button type="button" onclick="deleteCustomer('${c.id}')" class="bg-rose-600 text-white px-3 py-1 rounded-lg font-bold">حذف</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (dashboardTab === 'ai_support_builder' && isSuperAdmin) {
+        state.suggestedProductQA = state.suggestedProductQA || [];
+        body.innerHTML = `
+          <div class="space-y-5">
+            <div>
+              <h3 class="font-extrabold text-base text-slate-900">🤖 واجهة الذكاء الاصطناعي والدعم لتعبئة بيانات وأسئلة مقترحة تخص المنتجات</h3>
+              <p class="text-xs text-slate-500 mt-1">أضف أسئلة وإجابات مقترحة للزبائن حول المنتجات فقط، أو اضغط "توليد تلقائي من منتجات المتجر".</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="autoPopulateProductQA()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-bold">
+                ⚡ توليد تلقائي من منتجات المتجر
+              </button>
+            </div>
+            <form onsubmit="addSuggestedQA(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-2xl border">
+              <input type="text" id="qa-q-input" required placeholder="السؤال المقترح عن المنتج (مثال: هل يتوفر قياس L؟)" class="border rounded-xl p-2.5 text-xs bg-white">
+              <input type="text" id="qa-a-input" required placeholder="الإجابة المعتمدة للمساعد الذكي..." class="border rounded-xl p-2.5 text-xs bg-white">
+              <button type="submit" class="sm:col-span-2 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-bold">
+                حفظ السؤال والإجابة المقترحة
+              </button>
+            </form>
+            <div class="space-y-2">
+              ${state.suggestedProductQA.map(item => `
+                <div class="border rounded-xl p-3 text-xs flex items-start justify-between gap-3 bg-white">
+                  <div>
+                    <div class="font-bold text-indigo-900">س: ${item.question}</div>
+                    <div class="text-slate-600 mt-1">ج: ${item.answer}</div>
+                  </div>
+                  <button type="button" onclick="deleteSuggestedQA('${item.id}')" class="text-rose-600 font-bold">حذف</button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (dashboardTab === 'marketing' && isSuperAdmin) {
+        body.innerHTML = `<input type="text" id="news-ar-input" value="${state.newsTicker.ar}" class="w-full border rounded p-2 text-xs mb-3"><button type="button" onclick="updateNewsTicker()" class="bg-indigo-600 text-white px-4 py-2 rounded text-xs font-bold">حفظ الشريط</button>`;
+      }
+    }
+
+    function autoPopulateProductQA() {
+      state.suggestedProductQA = state.suggestedProductQA || [];
+      state.products.filter(p => p.approved).forEach(p => {
+        const q = `ما هي تفاصيل وسعر المنتج (${p.nameAr})؟`;
+        const exists = state.suggestedProductQA.some(x => x.question === q);
+        if (!exists) {
+          const priceStr = p.productType === 'variants' && p.variants && p.variants.length
+            ? p.variants.map(v => `${v.size}/${v.color}: $${v.price}`).join(' ، ')
+            : `$${getEffectivePrice(p)}`;
+          state.suggestedProductQA.push({
+            id: 'qa_' + p.id + '_' + Date.now(),
+            question: q,
+            answer: `${p.descAr || p.nameAr} — السعر/الخيارات: ${priceStr}.`
+          });
+        }
+      });
+      saveState();
+      renderDashboardTab();
+      alert('تم توليد الأسئلة والإجابات المقترحة من المنتجات بنجاح!');
+    }
+
+    function addSuggestedQA(e) {
+      e.preventDefault();
+      state.suggestedProductQA = state.suggestedProductQA || [];
+      state.suggestedProductQA.push({
+        id: 'qa_' + Date.now(),
+        question: document.getElementById('qa-q-input').value.trim(),
+        answer: document.getElementById('qa-a-input').value.trim()
+      });
+      saveState();
+      e.target.reset();
+      renderDashboardTab();
+    }
+
+    function deleteSuggestedQA(id) {
+      state.suggestedProductQA = (state.suggestedProductQA || []).filter(x => x.id !== id);
+      saveState();
+      renderDashboardTab();
+    }
+
+    function startEditProduct(id) {
+      editingProductId = id;
+      renderDashboardTab();
+      window.scrollTo(0, 0);
+    }
+
+    async function saveProductForm(e) {
+      e.preventDefault();
+      const isSuperAdmin = currentUser.role === 'super_admin';
+      const newId = document.getElementById('p-id').value.trim();
+      const existingSameId = state.products.find(p => p.id === newId && p.id !== editingProductId);
+      if (existingSameId) return alert('رقم ID المنتج مستخدم لمنتج آخر!');
+
+      const pType = document.getElementById('p-type')?.value || 'default';
+      const mainFileInput = document.getElementById('p-img-file');
+      const extraFilesInput = document.getElementById('p-extra-files');
+      let mainImageUrl = document.getElementById('p-img-url').value.trim();
+
+      if (mainFileInput && mainFileInput.files && mainFileInput.files[0]) {
+        mainImageUrl = await readFileAsDataURL(mainFileInput.files[0]);
+      }
+
+      const oldProd = editingProductId ? state.products.find(p => p.id === editingProductId) : null;
+      if (!mainImageUrl && oldProd) mainImageUrl = oldProd.image;
+      if (!mainImageUrl) mainImageUrl = 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80';
+
+      let extraImages = oldProd && oldProd.extraImages ? [...oldProd.extraImages] : [];
+      if (extraFilesInput && extraFilesInput.files && extraFilesInput.files.length > 0) {
+        for (const f of extraFilesInput.files) {
+          extraImages.push(await readFileAsDataURL(f));
+        }
+      }
+
+      let variants = [];
+      if (pType === 'variants') {
+        document.querySelectorAll('.variant-row').forEach((row, idx) => {
+          const size = (row.querySelector('.var-size')?.value || '').trim();
+          const color = (row.querySelector('.var-color')?.value || '').trim();
+          const vPrice = Number(row.querySelector('.var-price')?.value || document.getElementById('p-price').value);
+          if (size || color) {
+            variants.push({ id: 'v_' + idx + '_' + Date.now(), size: size || 'Standard', color: color || 'Default', price: vPrice });
+          }
+        });
+      }
+
+      const descText = document.getElementById('p-desc').value.trim();
+      const productObj = {
+        id: newId,
+        productType: pType,
+        nameAr: document.getElementById('p-name-ar').value.trim(),
+        nameEn: document.getElementById('p-name-en').value.trim(),
+        descAr: descText,
+        descEn: descText,
+        category: document.getElementById('p-cat').value,
+        price: Number(document.getElementById('p-price').value),
+        discountPrice: (isSuperAdmin && pType === 'default' && document.getElementById('p-disc')?.value) ? Number(document.getElementById('p-disc').value) : null,
+        discountReasonAr: (isSuperAdmin && pType === 'default') ? (document.getElementById('p-disc-reason')?.value || '') : '',
+        discountReasonEn: (isSuperAdmin && pType === 'default') ? (document.getElementById('p-disc-reason')?.value || '') : '',
+        variants,
+        image: mainImageUrl,
+        extraImages,
+        specsAr: oldProd ? oldProd.specsAr : 'مواصفات قياسية',
+        specsEn: oldProd ? oldProd.specsEn : 'Standard specs',
+        manualAr: oldProd ? oldProd.manualAr : 'دليل الاستخدام المرفق.',
+        manualEn: oldProd ? oldProd.manualEn : 'Attached manual.',
+        salesCount: oldProd ? oldProd.salesCount : 0,
+        approved: oldProd ? oldProd.approved : isSuperAdmin,
+        createdBy: oldProd ? oldProd.createdBy : currentUser.username,
+        reviews: oldProd ? oldProd.reviews : []
+      };
+
+      if (oldProd) {
+        const idx = state.products.findIndex(p => p.id === editingProductId);
+        state.products[idx] = productObj;
+        editingProductId = null;
+        alert('تم تعديل المنتج بنجاح!');
+      } else {
+        state.products.push(productObj);
+        const numId = parseInt(newId, 10);
+        state.nextProductId = (!isNaN(numId) && numId >= state.nextProductId) ? numId + 1 : state.nextProductId + 1;
+        alert(isSuperAdmin ? 'تم نشر المنتج بنجاح!' : 'تم إرسال المنتج لموافقة المدير العام.');
+      }
+
+      saveState();
+      renderDashboardTab();
+    }
+
+    function approveProduct(id) { state.products.find(x => x.id === id).approved = true; saveState(); renderDashboardTab(); }
+    function rejectStaffProduct(id) { if (!confirm('هل تريد رفض وحذف هذا المنتج؟')) return; state.products = state.products.filter(x => x.id !== id); saveState(); renderDashboardTab(); }
+    function deleteProduct(id) { if (!confirm('هل أنت متأكد من حذف هذا المنتج؟')) return; state.products = state.products.filter(x => x.id !== id); saveState(); renderDashboardTab(); }
+
+    function acceptOrder(id) { state.orders.find(x => x.id === id).status = 'accepted'; saveState(); renderDashboardTab(); }
+    function rejectOrder(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (currentUser.role === 'super_admin') state.orders = state.orders.filter(x => x.id !== id);
+      else {
+        const reason = prompt('سبب الرفض:');
+        if (!reason) return;
+        o.status = 'rejected_by_staff';
+        o.rejectionReason = reason;
+      }
+      saveState();
+      renderDashboardTab();
+    }
+
+    function confirmDelivery(id, ok) {
+      const o = state.orders.find(x => x.id === id);
+      if (ok) {
+        o.status = 'delivered';
+        o.items.forEach(item => { const p = state.products.find(x => x.id === item.productId); if (p) p.salesCount += item.qty; });
+      } else o.status = 'cancelled';
+      saveState();
+      renderDashboardTab();
+    }
+
+    function saveCategory() {
+      const ar = document.getElementById('cat-ar').value.trim();
+      const en = document.getElementById('cat-en').value.trim();
+      if (!ar || !en) return alert('يرجى تعبئة الاسم بالعربي والإنجليزي!');
+      if (editingCategoryId) {
+        const cat = state.categories.find(c => c.id === editingCategoryId);
+        cat.ar = ar;
+        cat.en = en;
+        editingCategoryId = null;
+      } else {
+        state.categories.push({ id: 'cat_' + Date.now(), ar, en });
+      }
+      saveState();
+      renderDashboardTab();
+    }
+
+    function deleteCategory(id) { state.categories = state.categories.filter(c => c.id !== id); saveState(); renderDashboardTab(); }
+
+    function saveAdminUser(e) {
+      e.preventDefault();
+      const username = document.getElementById('u-name').value.trim();
+      const password = document.getElementById('u-pass').value.trim();
+      const email = document.getElementById('u-email').value.trim();
+      const role = document.getElementById('u-role').value;
+      if (editingUserId) {
+        const u = state.users.find(x => x.id === editingUserId);
+        u.username = username; u.password = password; u.email = email; u.role = role;
+        editingUserId = null;
+      } else {
+        state.users.push({ id: 'u' + Date.now(), username, password, email, role, gender: 'male', address: 'الأردن', avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${username}` });
+      }
+      saveState();
+      renderDashboardTab();
+    }
+
+    function deleteAdminUser(id) { state.users = state.users.filter(u => u.id !== id); saveState(); renderDashboardTab(); }
+
+    function saveCustomerEdit(e) {
+      e.preventDefault();
+      const c = state.customers.find(x => x.id === editingCustomerId);
+      if (!c) return;
+      c.username = document.getElementById('c-name').value.trim();
+      c.password = document.getElementById('c-pass').value.trim();
+      c.email = document.getElementById('c-email').value.trim();
+      c.address = document.getElementById('c-addr').value.trim();
+      editingCustomerId = null;
+      saveState();
+      renderDashboardTab();
+    }
+
+    function deleteCustomer(id) { state.customers = state.customers.filter(c => c.id !== id); saveState(); renderDashboardTab(); }
+
+    function updateNewsTicker() {
+      state.newsTicker.ar = document.getElementById('news-ar-input').value;
+      document.getElementById('news-ticker-text').textContent = state.newsTicker[state.lang];
+      saveState();
+      alert('تم التحديث!');
+    }
+
+    // Chat & AI Support Drawer (Customer product-only AI + Admin-to-Host general support AI)
+    function openSupportDrawer(mode) {
+      supportModalMode = mode;
+      const drawer = document.getElementById('support-drawer');
+      drawer.classList.remove('hidden');
+      drawer.classList.add('flex');
+      renderSupportDrawer();
+    }
+
+    function closeSupportDrawer() {
+      const drawer = document.getElementById('support-drawer');
+      drawer.classList.add('hidden');
+      drawer.classList.remove('flex');
+    }
+
+    function generateSmartReply(query, mode) {
+      if (isRestrictedTopic(query)) {
+        return getRestrictedReply(state.lang);
+      }
+      if (mode === 'customer') {
+        const qLower = query.toLowerCase();
+        const qaList = state.suggestedProductQA || [];
+        const matchedQA = qaList.find(item => item.question.toLowerCase().includes(qLower) || qLower.includes(item.question.toLowerCase().slice(0, 10)));
+        if (matchedQA) return matchedQA.answer;
+
+        const matchedProd = state.products.find(p => p.approved && (p.nameAr.includes(query) || p.nameEn.toLowerCase().includes(qLower)));
+        if (matchedProd) {
+          return `المنتج (${matchedProd.nameAr}): ${matchedProd.descAr} — السعر الحالي: $${getEffectivePrice(matchedProd)}.`;
+        }
+        return 'المساعد الذكي للمنتجات: يمكنني مساعدتك في معرفة أسعار المنتجات، القياسات والألوان المتوفرة، أو خطوات التصميم المخصص (Customize).';
+      } else {
+        return 'دعم فني ذكي للمدير العام: تم تسجيل استفسارك ضمن سجل الدعم المباشر، ويمكنك متابعة حالة التعديلات وإدارة المتجر من هنا.';
+      }
+    }
+
+    function renderSupportDrawer() {
+      const box = document.getElementById('support-drawer-body');
+      const isCustomerMode = supportModalMode === 'customer';
+      const msgs = isCustomerMode ? (state.customerSupportChats || []) : (state.adminSupportChats || []);
+      const suggestions = isCustomerMode ? (state.suggestedProductQA || []) : [];
+
+      box.innerHTML = `
+        <div class="flex items-center justify-between border-b pb-3">
+          <div>
+            <h3 class="font-extrabold text-base text-slate-900">
+              ${isCustomerMode ? '💬 دردشة استفسارات المنتجات (مدعومة بالذكاء الاصطناعي)' : '🎧 دعم المدير العام المباشر (مدعوم بالذكاء الاصطناعي)'}
+            </h3>
+            <p class="text-[11px] text-slate-500">
+              ${isCustomerMode ? 'مخصصة للاستفسار عن المنتجات فقط، ويتم الرد تلقائياً بالذكاء الاصطناعي عند تأخر الرد.' : 'للمساعدة في حل المشكلات العامة للمتجر عند تأخر الرد المباشر.'}
+            </p>
+          </div>
+          <button type="button" onclick="closeSupportDrawer()" class="text-slate-400 hover:text-slate-700 font-bold">✕</button>
+        </div>
+
+        ${isCustomerMode && suggestions.length ? `
+          <div class="space-y-1.5">
+            <div class="text-[11px] font-bold text-indigo-800">أسئلة مقترحة عن المنتجات:</div>
+            <div class="flex flex-wrap gap-1.5">
+              ${suggestions.map(s => `<button type="button" onclick="sendSupportMessage('${s.question.replace(/'/g, "\'")}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 px-2.5 py-1 rounded-full text-[11px] font-semibold">${s.question}</button>`).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        <div id="support-msgs-list" class="h-64 overflow-y-auto bg-slate-50 border rounded-2xl p-3 space-y-2 text-xs">
+          ${msgs.length ? msgs.map(m => `
+            <div class="p-2.5 rounded-xl ${m.sender === 'user' ? 'bg-indigo-600 text-white ms-8' : 'bg-white border text-slate-800 me-8'}">
+              <div class="font-bold text-[10px] opacity-80 mb-0.5">${m.sender === 'user' ? 'أنت' : (m.ai ? '🤖 مساعد ذكي' : 'الدعم')}</div>
+              <div>${m.text}</div>
+            </div>
+          `).join('') : '<div class="text-center text-slate-400 py-10">ابدأ المحادثة الآن...</div>'}
+        </div>
+
+        <form onsubmit="handleSupportFormSubmit(event)" class="flex gap-2">
+          <input type="text" id="support-msg-input" required placeholder="اكتب رسالتك هنا..." class="flex-1 border rounded-xl px-3 py-2 text-xs">
+          <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-bold">إرسال</button>
+        </form>
+      `;
+    }
+
+    function sendSupportMessage(text) {
+      const clean = String(text || '').trim();
+      if (!clean) return;
+      const isCustomerMode = supportModalMode === 'customer';
+      const arr = isCustomerMode ? (state.customerSupportChats = state.customerSupportChats || []) : (state.adminSupportChats = state.adminSupportChats || []);
+      arr.push({ id: 'm_' + Date.now(), sender: 'user', text: clean, ai: false });
+      const aiReply = generateSmartReply(clean, supportModalMode);
+      arr.push({ id: 'm_ai_' + (Date.now() + 1), sender: 'ai', text: aiReply, ai: true });
+      saveState();
+      renderSupportDrawer();
+    }
+
+    function handleSupportFormSubmit(e) {
+      e.preventDefault();
+      const inp = document.getElementById('support-msg-input');
+      sendSupportMessage(inp.value);
+      inp.value = '';
+    }
+
+
+    const origRenderAuthHeader = renderAuthHeader;
+    renderAuthHeader = function() {
+      origRenderAuthHeader();
+      const adminFab = document.getElementById('admin-support-fab');
+      if (adminFab) {
+        if (currentUser && currentUser.role === 'super_admin') {
+          adminFab.classList.remove('hidden');
+          adminFab.classList.add('flex');
+        } else {
+          adminFab.classList.add('hidden');
+          adminFab.classList.remove('flex');
+        }
+      }
+    };
+
+    renderAuthHeader();
+    renderView();
+  </script>
+</body>
+</html>
